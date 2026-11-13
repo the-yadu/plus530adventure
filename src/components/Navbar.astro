@@ -206,29 +206,61 @@ const searchDataJson = JSON.stringify(
     }
   }
 
-  // Mobile Menu Toggle logic
+  // Mobile Menu Controller with ARIA synchronization
   const menuBtn = document.getElementById('mobile-menu-button');
   const mobileMenu = document.getElementById('mobile-menu');
   const iconOpen = document.getElementById('menu-icon-open');
   const iconClose = document.getElementById('menu-icon-close');
 
-  menuBtn?.addEventListener('click', () => {
-    mobileMenu?.classList.toggle('hidden');
-    iconOpen?.classList.toggle('hidden');
-    iconClose?.classList.toggle('hidden');
-  });
+  function setMobileMenuOpen(open: boolean) {
+    if (!menuBtn || !mobileMenu) return;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    mobileMenu.setAttribute('aria-hidden', String(!open));
+    if (open) {
+      mobileMenu.classList.remove('hidden');
+      iconOpen?.classList.add('hidden');
+      iconClose?.classList.remove('hidden');
+    } else {
+      mobileMenu.classList.add('hidden');
+      iconOpen?.classList.remove('hidden');
+      iconClose?.classList.add('hidden');
+    }
+  }
 
-  // Mobile Search Toggle logic
+  if (menuBtn && mobileMenu) {
+    menuBtn.setAttribute('aria-expanded', 'false');
+    mobileMenu.setAttribute('aria-hidden', 'true');
+    menuBtn.addEventListener('click', () => {
+      const isCurrentlyOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+      setMobileMenuOpen(!isCurrentlyOpen);
+    });
+  }
+
+  // Mobile Search Toggle logic with ARIA state
   const searchToggleBtn = document.getElementById('mobile-search-toggle');
   const mobileSearchBar = document.getElementById('mobile-search-bar');
   const mobileInput = document.getElementById('mobile-search-input') as HTMLInputElement | null;
 
-  searchToggleBtn?.addEventListener('click', () => {
-    mobileSearchBar?.classList.toggle('hidden');
-    if (!mobileSearchBar?.classList.contains('hidden')) {
+  function setMobileSearchOpen(open: boolean) {
+    if (!searchToggleBtn || !mobileSearchBar) return;
+    searchToggleBtn.setAttribute('aria-expanded', String(open));
+    mobileSearchBar.setAttribute('aria-hidden', String(!open));
+    if (open) {
+      mobileSearchBar.classList.remove('hidden');
       mobileInput?.focus();
+    } else {
+      mobileSearchBar.classList.add('hidden');
     }
-  });
+  }
+
+  if (searchToggleBtn && mobileSearchBar) {
+    searchToggleBtn.setAttribute('aria-expanded', 'false');
+    mobileSearchBar.setAttribute('aria-hidden', 'true');
+    searchToggleBtn.addEventListener('click', () => {
+      const isCurrentlyOpen = searchToggleBtn.getAttribute('aria-expanded') === 'true';
+      setMobileSearchOpen(!isCurrentlyOpen);
+    });
+  }
 
   // Helper function to render search results HTML
   function renderResults(query: string, resultsContainer: HTMLElement, dropdown: HTMLElement) {

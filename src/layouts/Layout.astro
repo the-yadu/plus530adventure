@@ -109,6 +109,22 @@ const fullImageUrl = image.startsWith('http') ? image : `${siteUrl}${image}`;
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
       })(window, document, "clarity", "script", "y0oc9mtkb3");
     </script>
+
+    {/* Sentry Real-Time Error Tracking & Performance Monitoring */}
+    <script is:inline>
+      window.sentryOnLoad = function () {
+        if (typeof Sentry !== 'undefined') {
+          Sentry.init({
+            environment: 'production',
+            tracesSampleRate: 0.2,
+          });
+        }
+      };
+    </script>
+    <script is:inline src="https://js.sentry-cdn.com/a7a7c71858ac59d7b889aee0271ca034.min.js" crossorigin="anonymous"></script>
+
+    {/* Cloudflare Real-Time Analytics & Observability Beacon */}
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "plus530adventure"}'></script>
   </head>
   <body class="antialiased font-sans min-h-screen flex flex-col">
     <Navbar />

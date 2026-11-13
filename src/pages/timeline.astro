@@ -171,28 +171,42 @@ const monthGroups = getGroupedTimelineBatches(publishedAdventures);
 </Layout>
 
 <script>
-  const filterTabs = document.querySelectorAll('.timeline-filter-tab');
-  const items = document.querySelectorAll('.timeline-card-item');
+  function initTimelineFilters() {
+    const filterTabs = document.querySelectorAll<HTMLElement>('.timeline-filter-tab');
+    const items = document.querySelectorAll<HTMLElement>('.timeline-card-item');
 
-  filterTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const filter = tab.getAttribute('data-filter');
+    filterTabs.forEach((tab) => {
+      const isSelected = tab.getAttribute('aria-selected') === 'true' || tab.classList.contains('bg-orange-600');
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', String(isSelected));
 
-      filterTabs.forEach((t) => {
-        t.className =
-          'timeline-filter-tab px-5 py-2.5 rounded-full text-sm font-bold transition-all duration-200 bg-white border border-gray-200 text-gray-700 hover:bg-orange-50 hover:text-orange-600 shadow-sm';
-      });
-      tab.className =
-        'timeline-filter-tab px-5 py-2.5 rounded-full text-sm font-bold transition-all duration-200 bg-orange-600 text-white shadow-md';
+      tab.addEventListener('click', () => {
+        const filter = tab.getAttribute('data-filter');
 
-      items.forEach((item) => {
-        const itemType = item.getAttribute('data-type');
-        if (filter === 'all' || itemType === filter) {
-          (item as HTMLElement).style.display = '';
-        } else {
-          (item as HTMLElement).style.display = 'none';
-        }
+        filterTabs.forEach((t) => {
+          t.setAttribute('aria-selected', 'false');
+          t.classList.remove('bg-orange-600', 'text-white', 'shadow-md');
+          t.classList.add('bg-white', 'border', 'border-gray-200', 'text-gray-700', 'hover:bg-orange-50', 'hover:text-orange-600', 'shadow-sm');
+        });
+
+        tab.setAttribute('aria-selected', 'true');
+        tab.classList.remove('bg-white', 'border', 'border-gray-200', 'text-gray-700', 'hover:bg-orange-50', 'hover:text-orange-600');
+        tab.classList.add('bg-orange-600', 'text-white', 'shadow-md');
+
+        items.forEach((item) => {
+          const itemType = item.getAttribute('data-type');
+          const isMatch = filter === 'all' || itemType === filter;
+          if (isMatch) {
+            item.classList.remove('hidden');
+            item.setAttribute('aria-hidden', 'false');
+          } else {
+            item.classList.add('hidden');
+            item.setAttribute('aria-hidden', 'true');
+          }
+        });
       });
     });
-  });
+  }
+
+  initTimelineFilters();
 </script>
