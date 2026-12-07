@@ -106,9 +106,8 @@ flowchart LR
   2. Resolve `batchId` and `preferredDate`:
      - If `batchId` is provided: query `adventureBatches` by `id`. If not found (or if `adventureId` was resolved and `batch.adventureId !== adventureId`), return `400 Bad Request`. If `batch.status` is `'sold_out'`, `'cancelled'`, or `'completed'`, return `409 Conflict` (`{ error: 'Selected departure batch is no longer available' }`). Backfill `preferredDate` from `batch.displayLabel` when omitted.
      - Else if `adventureId` and `preferredDate` are provided: attempt lookup in `adventureBatches` where `adventureId` matches and `displayLabel === preferredDate` or `startDate === preferredDate`; if a matching row is found, reject `sold_out`/`cancelled`/`completed` with `409` or link `batchId = batch.id`.
-  3. Insert into `leads` with `status: 'new'`, `source: 'website'`, `priority: 'medium'`, `adventureId`, `adventureSlug`, `batchId`, `preferredDate`, `groupSize`, `vehicleType`, `message`.
-  4. If `data.message` is non-empty, insert an initial `lead_activities` record (`type: 'note'`, `content: data.message`, `createdBy: 'Website Booking'`), matching the activity-note behavior in `routes/leads.ts`.
-  5. Return `201` `{ success: true, leadId: newLead.id }`.
+  3. Insert into `leads` with `status: 'new'`, `source: 'website'`, `priority: 'medium'`, `adventureId`, `adventureSlug`, `batchId`, `preferredDate`, `groupSize`, `vehicleType`, and `message` (which `LeadDetailsDrawer` already renders directly under "Customer Note / Message").
+  4. Return `201` `{ success: true, leadId: newLead.id }`.
 
 ---
 
@@ -125,7 +124,7 @@ flowchart LR
   - Persists `vehicle_type`, `group_size`, and explicit `batch_id` onto `leads`.
   - Auto-resolves `batch_id` when matching `adventure_slug` + `batch_date` are provided.
   - Returns `409` when booking into a `sold_out`, `cancelled`, or `completed` batch.
-  - Inserts a `lead_activities` note when `message` is provided.
+  - Persists `message` onto `leads` while keeping a single atomic `leads` insert.
 - **Website (`src/utils/booking.test.ts` + `scripts/verify-agentic.js`)**:
   - Tests `src/utils/booking.ts` pure helpers and submission client: URL param parsing, live `/api/adventures/public` batch merging, filtering out `completed`/`cancelled` batches, `sold_out` handling, default vehicle inference (`Motorcycle` vs `Own 4x4`), CRM-only `POST /api/leads/public` payload, error preservation, and confirming `api.web3forms.com` is never invoked.
   - `verify-agentic.js`: assert `dist/book/index.html` exists and renders valid `<h1>` and booking form markers, and verify tour pages route **"Book Now"** links to `/book?...` instead of `/contact?...`.
