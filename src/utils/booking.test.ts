@@ -112,7 +112,7 @@ describe('booking utilities', () => {
           price: '₹65,000',
           image: '/img.jpg',
           backgroundImage: '/bg.jpg',
-          nextBatchDates: ['01st Nov 2026', '20th Jan 2027'],
+          nextBatchDates: ['01st Nov 2026', '   ', '20th Jan 2027'],
           highlights: [],
           included: [],
           itinerary: [],
@@ -132,8 +132,78 @@ describe('booking utilities', () => {
         seatsTotal: 10,
         seatsBooked: 0,
         seatsRemaining: 10,
+        hasLiveAvailability: false,
       },
     ]);
+    expect(formatBatchOptionLabel(normalized[0].batches[0])).toBe('20th Jan 2027');
+  });
+
+  it('sorts unsorted live batches chronologically, trims whitespace displayLabel, excludes mixed-case cancelled, and clamps seats', () => {
+    const refDate = new Date('2026-12-08T00:00:00Z');
+    const normalized = normalizeBookingAdventures(
+      [
+        {
+          slug: '  spiti-expedition  ',
+          type: 'car',
+          title: 'Spiti Expedition',
+          price: '₹95,000',
+          batches: [
+            {
+              id: ' b-late ',
+              displayLabel: '25th Dec 2026',
+              startDate: '2026-12-25',
+              status: 'OPEN',
+              seatsTotal: 10,
+              seatsBooked: 2,
+            },
+            {
+              id: 'b-whitespace-label',
+              displayLabel: '   ',
+              startDate: '2026-12-22',
+              status: '   ',
+              seatsTotal: -5,
+              seatsBooked: -1,
+            },
+            {
+              id: 'b-cancelled-mixed',
+              displayLabel: '21st Dec 2026',
+              startDate: '2026-12-21',
+              status: ' Cancelled ',
+              seatsTotal: 10,
+              seatsBooked: 0,
+            },
+            {
+              id: 'b-early',
+              displayLabel: '15th Dec 2026',
+              startDate: '2026-12-15',
+              status: 'filling_fast',
+              seatsTotal: 8,
+              seatsBooked: 6,
+            },
+          ],
+        },
+      ],
+      refDate
+    );
+
+    expect(normalized).toHaveLength(1);
+    expect(normalized[0].slug).toBe('spiti-expedition');
+    expect(normalized[0].batches.map((b) => b.id)).toEqual([
+      'b-early',
+      'b-whitespace-label',
+      'b-late',
+    ]);
+    expect(normalized[0].batches[0].hasLiveAvailability).toBe(true);
+    expect(normalized[0].batches[1]).toMatchObject({
+      displayLabel: '2026-12-22',
+      startDate: '2026-12-22',
+      status: 'open',
+      seatsTotal: 0,
+      seatsBooked: 0,
+      seatsRemaining: 0,
+      hasLiveAvailability: true,
+    });
+    expect(normalized[0].batches[2].status).toBe('open');
   });
 
   it('formats batch option labels with remaining seats, singular/plural grammar, and sold-out state', () => {
@@ -294,6 +364,23 @@ describe('booking utilities', () => {
         price: '₹1,10,000',
         batches: [],
       },
+      {
+        slug: 'all-sold',
+        title: 'All Sold Out Trip',
+        type: 'car',
+        price: '₹80,000',
+        batches: [
+          {
+            id: 'b-all-sold-1',
+            displayLabel: '05th Feb 2027',
+            startDate: '2027-02-05',
+            status: 'sold_out',
+            seatsTotal: 10,
+            seatsBooked: 10,
+            seatsRemaining: 0,
+          },
+        ],
+      },
     ];
 
     expect(resolveInitialSelection(options, '?adventure=spiti-winter')).toEqual({
@@ -306,6 +393,12 @@ describe('booking utilities', () => {
       adventureSlug: 'spiti-winter',
       batchId: 'b-open',
       batchDate: '24th Jan 2027',
+    });
+
+    expect(resolveInitialSelection(options, '?adventure=all-sold&batch=b-all-sold-1')).toEqual({
+      adventureSlug: 'all-sold',
+      batchId: '',
+      batchDate: '',
     });
 
     expect(resolveInitialSelection(options, '?adventure=ladakh-custom&batch=March%202027')).toEqual({
@@ -334,6 +427,7 @@ describe('booking utilities', () => {
 
     const noUrlFetch = vi.fn();
     expect(await fetchLiveBookingAdventures(undefined, fallback, noUrlFetch)).toEqual(fallback);
+    expect(await fetchLiveBookingAdventures('   ', fallback, noUrlFetch)).toEqual(fallback);
     expect(noUrlFetch).not.toHaveBeenCalled();
 
     const fetchMock = vi.fn().mockResolvedValue(
@@ -393,6 +487,42 @@ describe('booking utilities', () => {
         serverErrorFetch
       )
     ).toEqual(fallback);
+
+    const emptyAdventuresFetch = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ success: true, adventures: [] }), { status: 200 }));
+    expect(
+      await fetchLiveBookingAdventures(
+        'https://dashboard.plus530adventure.com',
+        fallback,
+        emptyAdventuresFetch
+      )
+    ).toEqual(fallback);
+
+    const noSlugFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ success: true, adventures: [{ slug: '   ', title: 'Blank Slug' }, { title: 'No Slug' }] }),
+        { status: 200 }
+      )
+    );
+    expect(
+      await fetchLiveBookingAdventures(
+        'https://dashboard.plus530adventure.com',
+        fallback,
+        noSlugFetch
+      )
+    ).toEqual(fallback);
+
+    const malformedJsonFetch = vi
+      .fn()
+      .mockResolvedValue(new Response('{invalid-json', { status: 200 }));
+    expect(
+      await fetchLiveBookingAdventures(
+        'https://dashboard.plus530adventure.com',
+        fallback,
+        malformedJsonFetch
+      )
+    ).toEqual(fallback);
   });
 
   it('submits booking exclusively to /api/leads/public without calling Web3Forms', async () => {
@@ -421,6 +551,8 @@ describe('booking utilities', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('https://dashboard.plus530adventure.com/api/leads/public');
     expect(url).not.toContain('web3forms');
+    expect(init.method).toBe('POST');
+    expect(init.headers).toEqual({ 'Content-Type': 'application/json' });
     expect(JSON.parse(init.body)).toEqual({
       name: 'Aarav Sharma',
       email: 'aarav@example.com',
@@ -521,5 +653,111 @@ describe('booking utilities', () => {
     if (!networkResult.ok) {
       expect(networkResult.error).toContain('Unable to reach our booking system');
     }
+  });
+
+  it('strips empty or whitespace-only optional fields and trims required fields before submitting', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ success: true, leadId: 'lead-clean' }), { status: 201 })
+    );
+
+    const result = await submitBookingToCrm(
+      'https://dashboard.plus530adventure.com',
+      {
+        name: '  Aarav Sharma  ',
+        email: '  aarav@example.com  ',
+        phone: '  +91 9876543210  ',
+        adventure_slug: '   ',
+        batch_id: '',
+        batch_date: '  ',
+        preferred_date: '',
+        group_size: 2,
+        vehicle_type: 'Own 4x4',
+        message: '   ',
+      },
+      fetchMock
+    );
+
+    expect(result).toEqual({ ok: true, leadId: 'lead-clean' });
+    const [, init] = fetchMock.mock.calls[0];
+    const parsedBody = JSON.parse(init.body);
+    expect(parsedBody).toEqual({
+      name: 'Aarav Sharma',
+      email: 'aarav@example.com',
+      phone: '+91 9876543210',
+      group_size: 2,
+      vehicle_type: 'Own 4x4',
+    });
+    expect('batch_id' in parsedBody).toBe(false);
+    expect('adventure_slug' in parsedBody).toBe(false);
+    expect('batch_date' in parsedBody).toBe(false);
+    expect('preferred_date' in parsedBody).toBe(false);
+    expect('message' in parsedBody).toBe(false);
+  });
+
+  it('extracts Zod details on 400 errors and handles missing leadId or non-JSON server errors', async () => {
+    const badRequestFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: 'Validation failed',
+          details: [{ message: 'Invalid batch ID' }, { message: 'Invalid email address' }],
+        }),
+        { status: 400 }
+      )
+    );
+    const badRequestResult = await submitBookingToCrm(
+      'https://dashboard.plus530adventure.com',
+      {
+        name: 'Aarav',
+        email: 'bad-email',
+        phone: '9876543210',
+        group_size: 1,
+      },
+      badRequestFetch
+    );
+    expect(badRequestResult).toEqual({
+      ok: false,
+      status: 400,
+      error: 'Invalid batch ID; Invalid email address',
+    });
+
+    const missingLeadIdFetch = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ success: true }), { status: 200 }));
+    expect(
+      await submitBookingToCrm(
+        'https://dashboard.plus530adventure.com',
+        {
+          name: 'Aarav',
+          email: 'aarav@example.com',
+          phone: '9876543210',
+          group_size: 1,
+        },
+        missingLeadIdFetch
+      )
+    ).toEqual({
+      ok: false,
+      status: 200,
+      error: 'Could not save your booking request. Please try again.',
+    });
+
+    const badGatewayFetch = vi
+      .fn()
+      .mockResolvedValue(new Response('<html>502 Bad Gateway</html>', { status: 502 }));
+    expect(
+      await submitBookingToCrm(
+        'https://dashboard.plus530adventure.com',
+        {
+          name: 'Aarav',
+          email: 'aarav@example.com',
+          phone: '9876543210',
+          group_size: 1,
+        },
+        badGatewayFetch
+      )
+    ).toEqual({
+      ok: false,
+      status: 502,
+      error: 'Could not save your booking request. Please try again.',
+    });
   });
 });

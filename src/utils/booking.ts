@@ -22,6 +22,7 @@ export interface BookingBatchOption {
   seatsTotal: number;
   seatsBooked: number;
   seatsRemaining: number;
+  hasLiveAvailability?: boolean;
 }
 
 /** Normalized expedition option with upcoming batches for the /book reservation form. */
@@ -70,44 +71,61 @@ function isBatchBookable(batch: BookingBatchOption): boolean {
   return batch.status !== 'sold_out' && batch.seatsRemaining > 0;
 }
 
+function getBatchSortTime(batch: BookingBatchOption): number {
+  return (
+    parseBatchDate(batch.startDate)?.getTime() ??
+    parseBatchDate(batch.displayLabel)?.getTime() ??
+    Number.MAX_SAFE_INTEGER
+  );
+}
+
 function createTimeoutSignal(ms: number): AbortSignal | undefined {
   return typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
     ? AbortSignal.timeout(ms)
     : undefined;
 }
 
+function resolveFetch(fetchImpl?: typeof fetch): typeof fetch {
+  return fetchImpl ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
+}
+
 function toBookingBatch(batch: ApiBatch): BookingBatchOption | null {
   if (!batch || typeof batch !== 'object') return null;
-  const status = String(batch.status || 'open').trim().toLowerCase();
+  const rawStatus = typeof batch.status === 'string' ? batch.status.trim().toLowerCase() : '';
+  const status = rawStatus || 'open';
   if (INACTIVE_BATCH_STATUSES.has(status)) return null;
 
-  const displayLabel = String(batch.displayLabel || batch.startDate || '').trim();
-  const startDate = String(batch.startDate || displayLabel).trim();
+  const rawDisplayLabel = typeof batch.displayLabel === 'string' ? batch.displayLabel.trim() : '';
+  const rawStartDate = typeof batch.startDate === 'string' ? batch.startDate.trim() : '';
+  const displayLabel = rawDisplayLabel || rawStartDate;
+  const startDate = rawStartDate || displayLabel;
   if (!displayLabel) return null;
 
+  const id = typeof batch.id === 'string' ? batch.id.trim() : String(batch.id || '').trim();
   const seatsTotal =
     typeof batch.seatsTotal === 'number' && Number.isFinite(batch.seatsTotal)
-      ? batch.seatsTotal
+      ? Math.max(0, batch.seatsTotal)
       : 10;
   const seatsBooked =
     typeof batch.seatsBooked === 'number' && Number.isFinite(batch.seatsBooked)
-      ? batch.seatsBooked
+      ? Math.max(0, batch.seatsBooked)
       : 0;
 
   return {
-    id: String(batch.id || ''),
+    id,
     displayLabel,
     startDate,
     status,
     seatsTotal,
     seatsBooked,
     seatsRemaining: Math.max(0, seatsTotal - seatsBooked),
+    hasLiveAvailability: true,
   };
 }
 
 /**
  * Normalizes live API adventures or static Adventure entries into booking options,
- * preserving upcoming open/filling_fast/sold_out batches and excluding inactive/past ones.
+ * preserving upcoming open/filling_fast/sold_out batches sorted chronologically and excluding inactive/past ones.
  */
 export function normalizeBookingAdventures(
   rawList: Array<ApiAdventure | Adventure>,
@@ -117,7 +135,7 @@ export function normalizeBookingAdventures(
 
   return rawList
     .filter((item): item is ApiAdventure | Adventure =>
-      Boolean(item && typeof item === 'object' && item.slug)
+      Boolean(item && typeof item === 'object' && typeof item.slug === 'string' && item.slug.trim().length > 0)
     )
     .map((item) => {
       const apiBatches = (item as ApiAdventure).batches;
@@ -127,26 +145,34 @@ export function normalizeBookingAdventures(
         batches = apiBatches
           .map(toBookingBatch)
           .filter((b): b is BookingBatchOption => b !== null)
-          .filter((b) => isBatchUpcoming(b, referenceDate));
+          .filter((b) => isBatchUpcoming(b, referenceDate))
+          .sort((a, b) => getBatchSortTime(a) - getBatchSortTime(b));
       } else if (Array.isArray(item.nextBatchDates)) {
-        batches = getUpcomingBatchDates(item.nextBatchDates, referenceDate).map((label) => ({
-          id: '',
-          displayLabel: label,
-          startDate: label,
-          status: 'open',
-          seatsTotal: 10,
-          seatsBooked: 0,
-          seatsRemaining: 10,
-        }));
+        const validDates = item.nextBatchDates
+          .filter((d): d is string => typeof d === 'string' && d.trim().length > 0)
+          .map((d) => d.trim());
+        batches = getUpcomingBatchDates(validDates, referenceDate)
+          .map((label) => ({
+            id: '',
+            displayLabel: label,
+            startDate: label,
+            status: 'open',
+            seatsTotal: 10,
+            seatsBooked: 0,
+            seatsRemaining: 10,
+            hasLiveAvailability: false,
+          }))
+          .sort((a, b) => getBatchSortTime(a) - getBatchSortTime(b));
       }
 
       const rawType = String(item.type || 'car');
       const advType: AdventureType =
         rawType === 'motorcycle' || rawType === 'hiking' ? rawType : 'car';
+      const slug = item.slug.trim();
 
       return {
-        slug: String(item.slug),
-        title: String(item.title || item.slug),
+        slug,
+        title: String(item.title || slug).trim() || slug,
         type: advType,
         price: String(item.price || ''),
         batches,
@@ -154,8 +180,11 @@ export function normalizeBookingAdventures(
     });
 }
 
-/** Formats a batch option label with availability status and remaining seat count. */
+/** Formats a batch option label with availability status and remaining seat count when live data is available. */
 export function formatBatchOptionLabel(batch: BookingBatchOption): string {
+  if (batch.hasLiveAvailability === false) {
+    return batch.displayLabel;
+  }
   if (!isBatchBookable(batch)) {
     return `${batch.displayLabel} — Sold Out`;
   }
@@ -213,7 +242,7 @@ export function resolveInitialSelection(
 export async function fetchLiveBookingAdventures(
   apiUrl: string | undefined,
   fallback: BookingAdventureOption[],
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl?: typeof fetch,
   referenceDate: Date = new Date()
 ): Promise<BookingAdventureOption[]> {
   if (!apiUrl || !apiUrl.trim()) {
@@ -221,9 +250,10 @@ export async function fetchLiveBookingAdventures(
   }
 
   try {
+    const doFetch = resolveFetch(fetchImpl);
     const cleanUrl = apiUrl.trim().replace(/\/+$/, '');
     const signal = createTimeoutSignal(4000);
-    const response = await fetchImpl(`${cleanUrl}/api/adventures/public`, { signal });
+    const response = await doFetch(`${cleanUrl}/api/adventures/public`, { signal });
     if (!response.ok) {
       return fallback;
     }
@@ -240,6 +270,11 @@ export async function fetchLiveBookingAdventures(
   }
 }
 
+function cleanOptionalField(value?: string): string | undefined {
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+  return trimmed || undefined;
+}
+
 /**
  * Submits a reservation request strictly to the Dashboard CRM /api/leads/public endpoint.
  * Never sends email via Web3Forms.
@@ -247,7 +282,7 @@ export async function fetchLiveBookingAdventures(
 export async function submitBookingToCrm(
   apiUrl: string | undefined,
   payload: BookingSubmissionPayload,
-  fetchImpl: typeof fetch = fetch
+  fetchImpl?: typeof fetch
 ): Promise<BookingSubmissionResult> {
   if (!apiUrl || !apiUrl.trim()) {
     return {
@@ -257,29 +292,51 @@ export async function submitBookingToCrm(
   }
 
   try {
+    const doFetch = resolveFetch(fetchImpl);
     const cleanUrl = apiUrl.trim().replace(/\/+$/, '');
     const signal = createTimeoutSignal(8000);
 
-    const response = await fetchImpl(`${cleanUrl}/api/leads/public`, {
+    const normalizedPayload: BookingSubmissionPayload = {
+      name: String(payload.name ?? '').trim(),
+      email: String(payload.email ?? '').trim(),
+      phone: String(payload.phone ?? '').trim(),
+      adventure_slug: cleanOptionalField(payload.adventure_slug),
+      batch_id: cleanOptionalField(payload.batch_id),
+      batch_date: cleanOptionalField(payload.batch_date),
+      preferred_date: cleanOptionalField(payload.preferred_date),
+      group_size: payload.group_size,
+      vehicle_type: cleanOptionalField(payload.vehicle_type) as VehiclePreference | undefined,
+      message: cleanOptionalField(payload.message),
+    };
+
+    const response = await doFetch(`${cleanUrl}/api/leads/public`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(normalizedPayload),
       signal,
     });
 
     const data = (await response.json().catch(() => ({}))) as {
       leadId?: string;
       error?: string;
+      details?: Array<{ message?: string }>;
     };
 
     if (response.ok && data.leadId) {
       return { ok: true, leadId: data.leadId };
     }
 
+    const detailMsg = Array.isArray(data.details)
+      ? data.details
+          .map((d) => (d && typeof d.message === 'string' ? d.message.trim() : ''))
+          .filter(Boolean)
+          .join('; ')
+      : '';
+
     return {
       ok: false,
       status: response.status,
-      error: data.error || 'Could not save your booking request. Please try again.',
+      error: detailMsg || data.error || 'Could not save your booking request. Please try again.',
     };
   } catch {
     return {
