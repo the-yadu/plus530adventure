@@ -97,7 +97,7 @@ for (const { path: relPath, requiredPhrases } of compliancePages) {
   console.log(`PASS: ${relPath} (<h1>: "${h1Title}", text: ${pageText.length} chars, verified compliance clauses)`);
 }
 
-// 6. Verify dedicated /book CRM booking route and tour/timeline Book Now links
+// 6. Verify dedicated /book CRM booking route, its JS bundles, and tour/timeline Book Now links
 const bookPath = path.resolve('dist/book/index.html');
 if (!fs.existsSync(bookPath)) {
   console.error('FAIL: Dedicated booking page dist/book/index.html does not exist.');
@@ -108,24 +108,80 @@ if (!bookHtml.includes('id="booking-form"') || bookHtml.includes('api.web3forms.
   console.error('FAIL: dist/book/index.html must contain booking-form and must not embed Web3Forms.');
   process.exit(1);
 }
-console.log('PASS: dist/book/index.html verified (CRM booking form present, no Web3Forms).');
 
-const timelineHtml = fs.readFileSync(path.resolve('dist/timeline/index.html'), 'utf8');
-if (timelineHtml.includes('/contact?adventure=')) {
-  console.error('FAIL: dist/timeline/index.html still routes booking links to /contact.');
+const distDir = path.resolve('dist');
+const scriptSrcMatches = [...bookHtml.matchAll(/<script[^>]+src="([^"]+)"/gi)].map((m) => m[1]);
+const localScriptPaths = scriptSrcMatches.filter((src) => src.startsWith('/') && !src.startsWith('//'));
+if (localScriptPaths.length === 0) {
+  console.error('FAIL: Expected at least one local bundled script in dist/book/index.html.');
   process.exit(1);
 }
-const sampleCarTourHtml = fs.readFileSync(path.resolve('dist/car-tours/bhutan-overland/index.html'), 'utf8');
-if (!sampleCarTourHtml.includes('/book?adventure=bhutan-overland') || sampleCarTourHtml.includes('/contact?adventure=')) {
-  console.error('FAIL: Car tour page Book Now links must point to /book?adventure=...');
+
+const scannedScripts = new Set();
+const scriptQueue = localScriptPaths.map((src) => path.resolve(distDir, src.replace(/^\/+/, '')));
+while (scriptQueue.length > 0) {
+  const scriptFile = scriptQueue.shift();
+  if (scannedScripts.has(scriptFile)) continue;
+  if (!fs.existsSync(scriptFile)) {
+    console.error(`FAIL: Referenced script bundle does not exist: ${scriptFile}`);
+    process.exit(1);
+  }
+  scannedScripts.add(scriptFile);
+
+  const js = fs.readFileSync(scriptFile, 'utf8');
+  if (js.includes('api.web3forms.com') || js.includes('access_key')) {
+    console.error(`FAIL: Bundled /book script ${path.relative(distDir, scriptFile)} must not contain Web3Forms.`);
+    process.exit(1);
+  }
+
+  for (const imp of js.matchAll(/\bimport\b[^;"']*?["'](\.[^"']+)["']/g)) {
+    scriptQueue.push(path.resolve(path.dirname(scriptFile), imp[1]));
+  }
+}
+console.log(`PASS: dist/book/index.html and ${scannedScripts.size} bundled JS chunk(s) verified (CRM booking form present, no Web3Forms).`);
+
+const timelinePath = path.resolve('dist/timeline/index.html');
+if (!fs.existsSync(timelinePath)) {
+  console.error('FAIL: dist/timeline/index.html does not exist.');
   process.exit(1);
 }
-const sampleMotoTourHtml = fs.readFileSync(path.resolve('dist/motorcycle-tours/rajasthan-royal-motorcycle-tour/index.html'), 'utf8');
-if (!sampleMotoTourHtml.includes('/book?adventure=rajasthan-royal-motorcycle-tour') || sampleMotoTourHtml.includes('/contact?adventure=')) {
-  console.error('FAIL: Motorcycle tour page Book Now links must point to /book?adventure=...');
+const timelineHtml = fs.readFileSync(timelinePath, 'utf8');
+if (!timelineHtml.includes('/book?adventure=') || timelineHtml.includes('/contact?adventure=')) {
+  console.error('FAIL: dist/timeline/index.html must route booking links to /book?adventure=... and not /contact.');
   process.exit(1);
 }
-console.log('PASS: Tour and timeline booking CTAs route to /book.');
+
+function verifyTourPagesDirectory(relDir, label) {
+  const dirPath = path.resolve(relDir);
+  if (!fs.existsSync(dirPath)) {
+    console.error(`FAIL: ${label} directory does not exist: ${relDir}`);
+    process.exit(1);
+  }
+  const pagePaths = fs
+    .readdirSync(dirPath, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => path.join(dirPath, entry.name, 'index.html'))
+    .filter((filePath) => fs.existsSync(filePath));
+
+  if (pagePaths.length === 0) {
+    console.error(`FAIL: No built ${label} pages found in ${relDir}.`);
+    process.exit(1);
+  }
+
+  for (const pagePath of pagePaths) {
+    const slug = path.basename(path.dirname(pagePath));
+    const pageHtml = fs.readFileSync(pagePath, 'utf8');
+    if (!pageHtml.includes(`/book?adventure=${slug}`) || pageHtml.includes('/contact?adventure=')) {
+      console.error(`FAIL: ${label} page ${slug} Book Now links must point to /book?adventure=${slug} (not /contact).`);
+      process.exit(1);
+    }
+  }
+  return pagePaths.length;
+}
+
+const carTourCount = verifyTourPagesDirectory('dist/car-tours', 'car tour');
+const motoTourCount = verifyTourPagesDirectory('dist/motorcycle-tours', 'motorcycle tour');
+console.log(`PASS: Timeline and all ${carTourCount} car tour + ${motoTourCount} motorcycle tour booking CTAs route to /book.`);
 
 console.log('\nAll Agentic Verification Checks Passed Successfully!');
 
