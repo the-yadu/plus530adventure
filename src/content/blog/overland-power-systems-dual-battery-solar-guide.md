@@ -6,8 +6,6 @@ author: "Plus530 Expedition Team"
 image: "/images/adventures/ladakh-1.jpg"
 ---
 
-# Overland Power Systems: Dual Battery Setups, Solar Panels & Portable Power Stations
-
 Modern 4x4 overlanding relies heavily on 12V electric power. Whether you are running a 45L portable compressor fridge/freezer to keep food fresh, powering high-intensity camp LED lighting, or charging drones, laptops, and camera batteries during remote wilderness camps, relying solely on your vehicle's starter battery risks leaving you stranded with a dead engine.
 
 Here is a guide to designing and selecting the right off-grid overland power system for your vehicle.

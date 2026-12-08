@@ -6,8 +6,6 @@ author: "Plus530 Expedition Team"
 image: "/images/adventures/nepal-1.jpg"
 ---
 
-# Navigating Nepal by 4x4: Border Crossing at Sonauli/Raxaul, Customs & Prithvi Highway
-
 Crossing an international land border in your own 4x4 vehicle is one of the most exciting achievements for any overlander. Driving from India into Nepal opens up access to the mighty Annapurna and Dhaulagiri mountain ranges, the serene lakeside city of Pokhara, ancient cultural squares in Kathmandu, and wild safari trails in Chitwan National Park.
 
 Here is the essential guide to navigating vehicle immigration, Bhansar customs permits, and Nepalese highway driving.

@@ -6,8 +6,6 @@ author: "Plus530 Expedition Team"
 image: "/images/adventures/ladakh-2.jpg"
 ---
 
-# Choosing the Right Tires for Himalayan Overlanding: AT vs MT vs HT Tires Tested
-
 Your vehicle's tires are the single point of contact between your 2.5-ton 4x4 SUV and the terrain. On a 3,000 km Himalayan expedition across highway tarmac, wet slush, sharp shale mountain passes, and river crossings, your choice of rubber directly impacts safety, traction, braking distance, and puncture resistance.
 
 Here is a breakdown of **Highway-Terrain (HT), All-Terrain (AT), and Mud-Terrain (MT)** tires, helping you choose the right rubber for your expedition.

@@ -15,6 +15,7 @@ export interface Adventure {
   nextBatchDates?: string[];
   highlights: string[];
   included: string[];
+  excluded?: string[];
   gallery?: string[];
   itinerary: {
     day: number;
@@ -350,7 +351,7 @@ export const adventures: Adventure[] = [
     type: 'car',
     title: 'The Coffee & Ghats Escape: Chikmagalur × Sakleshpur',
     description: 'A 3-Day / 2-Night luxury self-drive convoy through tea estates, misty peaks, and scenic trails of Chikmagalur & Sakleshpur with boutique estate stays.',
-    longDescription: 'Our flagship October drive takes us into Karnataka\'s coffee country, combining the highlands of Chikmagalur with the lush Western Ghats around Sakleshpur (02–04 October 2026). Expect long stretches of beautiful driving, estate experiences, carefully selected meals and premium stays — without the rush of a conventional sightseeing itinerary. Bring your car. Bring your people. We\'ll take care of the rest.',
+    longDescription: 'Our flagship Western Ghats drive takes us into Karnataka\'s coffee country, combining the highlands of Chikmagalur with the lush trails around Sakleshpur. Expect long stretches of beautiful driving, estate experiences, carefully selected meals and premium stays — without the rush of a conventional sightseeing itinerary. Bring your car. Bring your people. We\'ll take care of the rest.',
     duration: '3 Days / 2 Nights',
     difficulty: 'Moderate',
     price: '₹38,500',
@@ -751,7 +752,7 @@ export const adventures: Adventure[] = [
     type: 'car',
     title: 'The Wine Drive: Nandi Hills & Grover Zampa',
     description: 'A relaxed 1-Day self-drive escape from Bengaluru combining scenic cruising, vineyard walking tour, barrel-room tasting, and a seated 3-course lunch.',
-    longDescription: 'Escape the city on a curated one-day self-drive convoy to the vineyards of Nandi Hills (18 October 2026). A relaxed Sunday drive through quiet backcountry routes, artisanal estate breakfast, guided vineyard walk and barrel-room tasting, topped off with a leisurely 3-course lunch. Strictly adheres to designated-driver safety with zero compromise on luxury and overland camaraderie.',
+    longDescription: 'Escape the city on a curated one-day self-drive convoy to the vineyards of Nandi Hills. A relaxed Sunday drive through quiet backcountry routes, artisanal estate breakfast, guided vineyard walk and barrel-room tasting, topped off with a leisurely 3-course lunch. Strictly adheres to designated-driver safety with zero compromise on luxury and overland camaraderie.',
     duration: '1 Day',
     difficulty: 'Easy',
     price: '₹5,500',
@@ -792,7 +793,7 @@ export const adventures: Adventure[] = [
     type: 'car',
     title: 'The Wilderness Drive: Bengaluru × Mysuru × Kabini',
     description: 'A 2-Day / 1-Night luxury overland escape to the dense teak forests of Kabini, featuring expressway cruising, luxury safari resort stay, jungle safaris, and campfire sundowners.',
-    longDescription: 'Experience the raw beauty of Karnataka\'s premier wildlife corridor on an immersive 2-Day / 1-Night self-drive convoy from Bengaluru to Kabini (31 October – 01 November 2026). Cruise the Bengaluru-Mysuru Expressway, skirt the edge of Nagarhole Tiger Reserve, unwind in luxury riverbank resort accommodations, and track wildlife on guided jungle safaris. Spend your evening with campfire conversations and sundowners alongside fellow overland enthusiasts.',
+    longDescription: 'Experience the raw beauty of Karnataka\'s premier wildlife corridor on an immersive 2-Day / 1-Night self-drive convoy from Bengaluru to Kabini. Cruise the Bengaluru-Mysuru Expressway, skirt the edge of Nagarhole Tiger Reserve, unwind in luxury riverbank resort accommodations, and track wildlife on guided jungle safaris. Spend your evening with campfire conversations and sundowners alongside fellow overland enthusiasts.',
     duration: '2 Days / 1 Night',
     difficulty: 'Moderate',
     price: '₹26,500',

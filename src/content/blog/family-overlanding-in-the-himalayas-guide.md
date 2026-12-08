@@ -6,8 +6,6 @@ author: "Plus530 Expedition Team"
 image: "/images/adventures/nepal-2.jpg"
 ---
 
-# Family Overlanding in the Himalayas: Keeping Kids & Passengers Safe, Warm & Engaged
-
 Embarking on a multi-day self-drive expedition across the Himalayas or Western Ghats with your family creates unforgettable bonds and lifelong memories for children. Introducing kids to high mountain passes, starry night skies, and diverse cultures fosters resilience and curiosity.
 
 However, long driving hours, winding mountain roads, low temperatures, and high altitudes require extra planning when traveling with passengers of all ages. Here is how to execute a safe and comfortable family overland trip.

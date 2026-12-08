@@ -6,8 +6,6 @@ author: "Plus530 Expedition Team"
 image: "/images/adventures/ladakh-3.jpg"
 ---
 
-# High-Altitude Sickness (AMS) Guide for Overlanders: Prevention, Symptoms & Emergency Protocols
-
 Overland expeditions through high-altitude corridors like **Leh-Ladakh, Spiti Valley, and Sikkim** expose drivers and passengers to extreme elevations ranging from 10,000 feet to over 19,000 feet at Umling La. As atmospheric pressure drops, available oxygen molecules per breath decrease significantly.
 
 Without proper acclimatization and medical awareness, Acute Mountain Sickness (AMS) can turn an exciting mountain drive into a medical emergency. Here is what every overlander must know about high-altitude medical safety.

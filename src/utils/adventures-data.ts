@@ -25,6 +25,7 @@ export interface ApiAdventure {
   featured?: boolean;
   highlights?: string[];
   included?: string[];
+  excluded?: string[];
   gallery?: string[];
   itinerary?: Array<{ day: number; title: string; description: string }>;
   batches?: ApiBatch[];
@@ -78,6 +79,7 @@ export function transformApiAdventure(item: unknown): Adventure {
     nextBatchDates: batchDates,
     highlights: Array.isArray(adv.highlights) ? adv.highlights : [],
     included: Array.isArray(adv.included) ? adv.included : [],
+    excluded: Array.isArray(adv.excluded) ? adv.excluded : undefined,
     gallery: Array.isArray(adv.gallery) ? adv.gallery : [],
     itinerary: Array.isArray(adv.itinerary) ? adv.itinerary : [],
     featured: Boolean(adv.featured),

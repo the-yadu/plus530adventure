@@ -6,8 +6,6 @@ author: "Plus530 Expedition Team"
 image: "/images/adventures/ladakh-2.jpg"
 ---
 
-# Conquering Umling La & Khardung La: Driving the World’s Highest Motorable Passes Safely
-
 Reaching the summit of **Umling La (19,024 feet)**—the highest motorable pass in the world—and crossing the legendary **Khardung La (18,380 feet)** are badge-of-honor achievements for overland drivers. Located in the Trans-Himalayan region of Ladakh, these extreme passes present breathtaking scenery alongside steep climbs, thin air, unpredictable weather, and black ice.
 
 Here is the essential driving guide for conquering the world's highest motorable passes safely.

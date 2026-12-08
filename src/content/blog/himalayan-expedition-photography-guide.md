@@ -6,8 +6,6 @@ author: "Plus530 Expedition Team"
 image: "/images/adventures/bhutan-4.jpg"
 ---
 
-# Himalayan Expedition Photography: Capturing 4x4 Vehicles in Epic Landscapes
-
 Few travel experiences compare to photographing custom 4x4 expedition vehicles traversing the grand landscapes of the Trans-Himalayas, Western Ghats, or Bhutan pine valleys. Framing a dusty 4x4 against towering 20,000-foot snow peaks or turquoise high-altitude lakes requires an understanding of scale, lighting, and environmental protection for camera gear.
 
 Here are pro tips for capturing epic overland expedition photography.

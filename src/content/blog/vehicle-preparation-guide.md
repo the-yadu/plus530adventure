@@ -3,10 +3,8 @@ title: "A Complete Guide to Preparing Your Vehicle for High-Altitude Adventures"
 date: "2024-12-05"
 excerpt: "Learn how to properly prepare your vehicle for high-altitude overlanding adventures. Essential modifications, maintenance tips, and safety considerations."
 author: "Maya Thapa"
-image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?q=80&w=2070"
+image: "/images/adventures/northeast-hero.jpg"
 ---
-
-# A Complete Guide to Preparing Your Vehicle for High-Altitude Adventures
 
 Driving at high altitudes presents unique challenges that require specific vehicle preparation. Whether you're planning to cross 18,000-foot passes in Ladakh or navigate mountain roads in Nepal, proper vehicle preparation is essential for safety and success.
 

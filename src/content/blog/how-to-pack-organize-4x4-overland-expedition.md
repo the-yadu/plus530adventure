@@ -6,8 +6,6 @@ author: "Plus530 Expedition Team"
 image: "/images/adventures/bhutan-2.jpg"
 ---
 
-# How to Pack & Organize Your 4x4 for a Multi-Week Overland Expedition
-
 Packing your 4x4 for a multi-week expedition across high-altitude mountain passes or remote desert trails requires far more than tossing suitcases into the rear cargo area. Loose, disorganized gear creates safety hazards during off-road vehicle angles, shifts weight unsteadily during emergency maneuvers, and wastes precious hours searching for tools in cold weather.
 
 Here is how to pack and organize your expedition 4x4 efficiently.

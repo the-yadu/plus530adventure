@@ -1,22 +1,44 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { Compass, ArrowRight, Calendar, Phone } from '@lucide/astro';
 ---
 
-<Layout title="404 - Page Not Found | Plus530 Adventure" description="The requested page could not be found. View our sitemap, blog, or expedition catalog.">
-  <section class="bg-slate-950 min-h-[70vh] py-16 px-4 flex items-center justify-center">
-    <div class="max-w-4xl mx-auto text-center w-full">
-      <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">404 - Page Not Found</h1>
-      <p class="text-slate-300 text-lg mb-8 max-w-lg mx-auto">The requested path does not exist on Plus530 Adventure.</p>
-      
-      <div class="bg-slate-900 p-8 rounded-xl text-left max-w-lg mx-auto w-full text-slate-200 border border-slate-800 shadow-xl">
-        <h2 class="text-xl font-semibold text-amber-500 mb-4 border-b border-slate-800 pb-2">AI Agent & Resource Links</h2>
-        <ul class="space-y-3 text-base">
-          <li>• <strong class="text-white">Sitemap Index</strong>: <a href="/sitemap-index.xml" class="text-amber-400 hover:underline font-mono text-sm ml-1">/sitemap-index.xml</a></li>
-          <li>• <strong class="text-white">LLM Context File</strong>: <a href="/llms.txt" class="text-amber-400 hover:underline font-mono text-sm ml-1">/llms.txt</a></li>
-          <li>• <strong class="text-white">Expeditions Catalog</strong>: <a href="/adventures" class="text-amber-400 hover:underline font-mono text-sm ml-1">/adventures</a></li>
-          <li>• <strong class="text-white">Overland Blog</strong>: <a href="/blog" class="text-amber-400 hover:underline font-mono text-sm ml-1">/blog</a></li>
-          <li>• <strong class="text-white">Contact & Support</strong>: <a href="/contact" class="text-amber-400 hover:underline font-mono text-sm ml-1">/contact</a></li>
-        </ul>
+<Layout title="Page Not Found | Plus530 Adventure" description="The page you are looking for could not be found. Explore our upcoming overland expeditions and convoy departures.">
+  <section class="bg-cream-50 min-h-[70vh] py-20 px-4 flex items-center justify-center">
+    <div class="max-w-2xl mx-auto text-center w-full bg-white rounded-2xl p-8 md:p-12 shadow-md border border-gray-100">
+      <div class="w-16 h-16 bg-orange-100 text-orange-700 rounded-full flex items-center justify-center mx-auto mb-6">
+        <Compass class="h-8 w-8" />
+      </div>
+      <p class="text-sm font-bold uppercase tracking-wider text-orange-700 mb-2">404 • Off the Trail</p>
+      <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">We couldn't find that page</h1>
+      <p class="text-gray-600 text-base md:text-lg mb-8 max-w-lg mx-auto">
+        The link may have moved or the trail doesn't exist yet. Jump back into our active expeditions or upcoming departure calendar below.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center mb-8">
+        <a
+          href="/adventures"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-orange-700 hover:bg-orange-800 text-white font-bold text-sm transition-colors shadow-sm"
+        >
+          <span>Explore Expeditions</span>
+          <ArrowRight class="h-4 w-4" />
+        </a>
+        <a
+          href="/timeline"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm transition-colors shadow-sm"
+        >
+          <Calendar class="h-4 w-4" />
+          <span>Upcoming Timeline</span>
+        </a>
+      </div>
+
+      <div class="border-t border-gray-100 pt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-600">
+        <a href="/" class="hover:text-orange-700 font-medium">Home</a>
+        <a href="/blog" class="hover:text-orange-700 font-medium">Overland Blog</a>
+        <a href="/about" class="hover:text-orange-700 font-medium">About Us</a>
+        <a href="/contact" class="inline-flex items-center gap-1 hover:text-orange-700 font-medium">
+          <Phone class="h-3.5 w-3.5" /> Contact Support
+        </a>
       </div>
     </div>
   </section>

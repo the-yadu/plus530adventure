@@ -3,10 +3,8 @@ title: "Why Bhutan Should Be Your Next Adventure Destination"
 date: "2024-12-10"
 excerpt: "Discover why the Land of the Thunder Dragon is the perfect destination for your next overlanding adventure, from pristine nature to rich cultural heritage."
 author: "Pemba Sherpa"
-image: "https://images.unsplash.com/photo-1609156842547-5f86d49711e0?q=80&w=2070"
+image: "/images/adventures/bhutan-1.jpg"
 ---
-
-# Why Bhutan Should Be Your Next Adventure Destination
 
 Nestled in the Eastern Himalayas, Bhutan remains one of the world's most mysterious and enchanting destinations. This small kingdom has managed to preserve its unique culture while opening its doors to sustainable tourism.
 

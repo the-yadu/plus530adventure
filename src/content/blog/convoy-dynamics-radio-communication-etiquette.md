@@ -6,8 +6,6 @@ author: "Plus530 Expedition Team"
 image: "/images/adventures/bhutan-3.jpg"
 ---
 
-# Convoy Dynamics & Radio Communication Etiquette for Group Overlanding Expeditions
-
 Driving through narrow mountain passes, blind switchbacks, and unpaved riverbeds in a multi-vehicle 4x4 convoy requires seamless organization. Without structured communication and defined roles, group road trips quickly degrade into dangerous traffic tailgating, lost vehicles, and unnecessary delays.
 
 Here is the master guide to convoy roles, spacing dynamics, and walkie-talkie radio etiquette for overland expeditions.

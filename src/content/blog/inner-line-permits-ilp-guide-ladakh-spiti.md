@@ -6,8 +6,6 @@ author: "Plus530 Expedition Team"
 image: "/images/adventures/ladakh-3.jpg"
 ---
 
-# Inner Line Permits (ILP) & Protected Area Permits (PAP) Explained for Leh-Ladakh & Spiti
-
 Traversing high-altitude Trans-Himalayan corridors like **Pangong Tso, Nubra Valley, Hanle, Chushul, and Umling La** takes overlanders close to international borders. To ensure national security and visitor safety, the Union Territory of Ladakh and the state of Himachal Pradesh enforce strict permit systems.
 
 Here is everything you need to know about applying for **Inner Line Permits (ILP)** and **Protected Area Permits (PAP)**.

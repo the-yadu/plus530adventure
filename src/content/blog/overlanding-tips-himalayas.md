@@ -3,10 +3,8 @@ title: "10 Essential Tips for Overlanding in the Himalayas"
 date: "2024-12-15"
 excerpt: "Planning a self-drive adventure in the Himalayas? Here are the essential tips you need to know for a safe and unforgettable journey."
 author: "Rajesh Sharma"
-image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=2070"
+image: "/images/adventures/ladakh-1.jpg"
 ---
-
-# 10 Essential Tips for Overlanding in the Himalayas
 
 Overlanding in the Himalayas is a dream for many adventure enthusiasts. The stunning landscapes, challenging terrain, and rich cultural experiences make it an unforgettable journey. However, proper preparation is key to ensuring a safe and enjoyable trip.
 

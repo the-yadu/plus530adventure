@@ -2,14 +2,15 @@
 import Layout from '../layouts/Layout.astro';
 import Container from '../components/ui/Container.astro';
 import Button from '../components/ui/Button.astro';
-import { Mountain, Users, Shield, Compass } from '@lucide/astro';
+import { Mountain, Users, Shield, Compass, ArrowRight, Radio, HeartPulse, MapPin } from '@lucide/astro';
+import { WHATSAPP_COMMUNITY_URL } from '../data/config';
 ---
 
 <Layout title="About Us | Plus530 Adventure" description="Learn about Plus530 Adventure, our story, mission, and passion for leading high-altitude Himalayan overlanding expeditions.">
   <div>
     {/* Hero Section */}
     <section class="relative py-24 bg-gray-900 text-white overflow-hidden">
-      <div class="absolute inset-0 bg-cover bg-center opacity-40" style="background-image: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070')"></div>
+      <div class="absolute inset-0 bg-cover bg-center opacity-40" style="background-image: url('/images/adventures/ladakh-car-convoy.jpg')"></div>
       <Container className="relative z-10 text-center">
         <h1 class="text-5xl md:text-6xl font-bold mb-6">About Plus530 Adventure</h1>
         <p class="text-xl max-w-3xl mx-auto text-gray-200">
@@ -18,22 +19,91 @@ import { Mountain, Users, Shield, Compass } from '@lucide/astro';
       </Container>
     </section>
 
-    {/* Story Section */}
-    <section class="py-20 bg-white">
+    {/* Story & Mission */}
+    <section class="py-16 bg-white">
       <Container>
-        <div class="max-w-4xl mx-auto space-y-8">
-          <div>
-            <h2 class="text-3xl font-bold text-gray-900 mb-4">Our Story</h2>
-            <p class="text-lg text-gray-700 leading-relaxed">
+        <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10">
+          <div class="bg-cream-50 p-8 rounded-2xl border border-orange-100">
+            <h2 class="text-2xl font-bold text-gray-900 mb-3">Our Story</h2>
+            <p class="text-gray-700 leading-relaxed">
               Plus530 Adventure was born out of a deep love for off-road travel, high-altitude mountain passes, and remote cultural landscapes. Named after the high-country spirit of adventure, we specialize in organizing guided 4x4 self-drive convoys and luxury overland expeditions.
             </p>
           </div>
-          <div>
-            <h2 class="text-3xl font-bold text-gray-900 mb-4">Our Mission</h2>
-            <p class="text-lg text-gray-700 leading-relaxed">
+          <div class="bg-cream-50 p-8 rounded-2xl border border-orange-100">
+            <h2 class="text-2xl font-bold text-gray-900 mb-3">Our Mission</h2>
+            <p class="text-gray-700 leading-relaxed">
               Our mission is to enable fellow adventure enthusiasts to experience remote Himalayan kingdoms like Bhutan, Nepal, and Ladakh, as well as misty Western Ghats trails, with complete safety, 4-star resort comfort, and professional convoy support.
             </p>
           </div>
+        </div>
+      </Container>
+    </section>
+
+    {/* How Every Convoy Operates */}
+    <section class="py-16 bg-cream-50 border-t border-orange-100">
+      <Container>
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3">How Our Expeditions Run</h2>
+          <p class="text-gray-600 text-lg">Structured convoy discipline meets boutique hospitality so you can focus on driving.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center mb-4">
+              <Compass class="h-6 w-6" />
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Scouted Routes &amp; Permits</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">Every trail, Inner Line Permit, RAP, and border clearance is arranged in advance by our operations desk.</p>
+          </div>
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center mb-4">
+              <Radio class="h-6 w-6" />
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Lead &amp; Sweep Radio Convoy</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">Dedicated lead and sweep 4x4 vehicles keep every car or rider connected via walkie-talkies with mechanical spares on board.</p>
+          </div>
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center mb-4">
+              <HeartPulse class="h-6 w-6" />
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">High-Altitude Safety</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">Acclimatization-first pacing, pulse oximeters, first-aid kits, and supplemental medical oxygen on mountain circuits.</p>
+          </div>
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center mb-4">
+              <Shield class="h-6 w-6" />
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Curated Stays &amp; Community</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">Handpicked heritage hotels, coffee estates, and luxury camps paired with an active Bengaluru &amp; pan-India driver community.</p>
+          </div>
+        </div>
+      </Container>
+    </section>
+
+    {/* Bottom CTA */}
+    <section class="py-16 bg-gray-900 text-white">
+      <Container className="text-center">
+        <div class="inline-flex items-center gap-2 text-orange-400 text-sm font-semibold mb-3">
+          <MapPin class="h-4 w-4" />
+          <span>Based in Bangalore, Operating Across South Asia</span>
+        </div>
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Join Our Next Convoy</h2>
+        <p class="text-gray-300 max-w-2xl mx-auto mb-8">
+          Whether it is a 1-day vineyard run near Bengaluru or a 28-day Northeast overland circuit, drive with an experienced crew.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <a href="/adventures" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-orange-700 hover:bg-orange-800 text-white font-bold transition-colors">
+            <span>Explore Expeditions</span>
+            <ArrowRight class="h-4 w-4" />
+          </a>
+          <a
+            href={WHATSAPP_COMMUNITY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold transition-colors"
+          >
+            <Users class="h-4 w-4" />
+            <span>Join WhatsApp Community</span>
+          </a>
         </div>
       </Container>
     </section>

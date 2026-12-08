@@ -5,7 +5,7 @@ import Button from '../../components/ui/Button.astro';
 import FAQAccordion from '../../components/ui/FAQAccordion.astro';
 import { getPublishedAdventures } from '../../utils/adventures-data';
 import { WHATSAPP_COMMUNITY_URL } from '../../data/config';
-import { Calendar, Clock, TrendingUp, BadgeInfo, Check, ArrowLeft } from '@lucide/astro';
+import { Calendar, Clock, TrendingUp, BadgeInfo, Check, X, ArrowLeft } from '@lucide/astro';
 
 import { getUpcomingBatchDates } from '../../utils/dates';
 
@@ -52,6 +52,18 @@ const adventureSchema = {
     "description": item.description
   }))
 };
+
+const excludedItems: string[] =
+  adventure.excluded && adventure.excluded.length > 0
+    ? adventure.excluded
+    : [
+        'Flights or transfers to/from the expedition start and end city',
+        'Personal riding gear (ECE/DOT helmet, armored jacket, pants, gloves & boots)',
+        'Refundable motorcycle security deposit & damage charges beyond normal wear',
+        'Personal travel/medical insurance, beverages & personal expenses',
+        'Emergency evacuation or costs arising from weather/landslide delays',
+        'Applicable GST (5%) as per Government of India norms',
+      ];
 
 const motorcycleTourFaqs = [
   {
@@ -185,7 +197,7 @@ const motorcycleTourFaqs = [
         <Container>
           <div class="mb-8">
             <h2 class="text-3xl font-bold text-gray-900 mb-2">Expedition Gallery</h2>
-            <p class="text-gray-600">A glimpse into the stunning landscapes, cultural sites, and 4x4 trails of this journey</p>
+            <p class="text-gray-600">A glimpse into the mountain passes, riding routes, and landscapes of this journey</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {adventure.gallery.map((img: string, idx: number) => (
@@ -205,17 +217,33 @@ const motorcycleTourFaqs = [
       </section>
     )}
 
-    {/* What's Included Section */}
+    {/* What's Included & Excluded Section */}
     <section class="py-16 bg-gray-50">
       <Container>
-        <h2 class="text-3xl font-bold text-gray-900 mb-8">What's Included</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {adventure.included.map((item: string) => (
-            <div class="flex items-start space-x-3">
-              <Check class="h-6 w-6 text-orange-600 flex-shrink-0 mt-1" />
-              <span class="text-gray-700">{item}</span>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <div>
+            <h2 class="text-3xl font-bold text-gray-900 mb-6">What's Included</h2>
+            <div class="space-y-4">
+              {adventure.included.map((item: string) => (
+                <div class="flex items-start space-x-3">
+                  <Check class="h-6 w-6 text-emerald-700 flex-shrink-0 mt-0.5" />
+                  <span class="text-gray-700">{item}</span>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
+
+          <div>
+            <h2 class="text-3xl font-bold text-gray-900 mb-6">What's Excluded</h2>
+            <div class="space-y-4">
+              {excludedItems.map((item: string) => (
+                <div class="flex items-start space-x-3">
+                  <X class="h-6 w-6 text-gray-400 flex-shrink-0 mt-0.5" />
+                  <span class="text-gray-600">{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </Container>
     </section>
