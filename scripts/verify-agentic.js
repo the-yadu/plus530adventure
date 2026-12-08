@@ -97,5 +97,35 @@ for (const { path: relPath, requiredPhrases } of compliancePages) {
   console.log(`PASS: ${relPath} (<h1>: "${h1Title}", text: ${pageText.length} chars, verified compliance clauses)`);
 }
 
+// 6. Verify dedicated /book CRM booking route and tour/timeline Book Now links
+const bookPath = path.resolve('dist/book/index.html');
+if (!fs.existsSync(bookPath)) {
+  console.error('FAIL: Dedicated booking page dist/book/index.html does not exist.');
+  process.exit(1);
+}
+const bookHtml = fs.readFileSync(bookPath, 'utf8');
+if (!bookHtml.includes('id="booking-form"') || bookHtml.includes('api.web3forms.com') || bookHtml.includes('access_key')) {
+  console.error('FAIL: dist/book/index.html must contain booking-form and must not embed Web3Forms.');
+  process.exit(1);
+}
+console.log('PASS: dist/book/index.html verified (CRM booking form present, no Web3Forms).');
+
+const timelineHtml = fs.readFileSync(path.resolve('dist/timeline/index.html'), 'utf8');
+if (timelineHtml.includes('/contact?adventure=')) {
+  console.error('FAIL: dist/timeline/index.html still routes booking links to /contact.');
+  process.exit(1);
+}
+const sampleCarTourHtml = fs.readFileSync(path.resolve('dist/car-tours/bhutan-overland/index.html'), 'utf8');
+if (!sampleCarTourHtml.includes('/book?adventure=bhutan-overland') || sampleCarTourHtml.includes('/contact?adventure=')) {
+  console.error('FAIL: Car tour page Book Now links must point to /book?adventure=...');
+  process.exit(1);
+}
+const sampleMotoTourHtml = fs.readFileSync(path.resolve('dist/motorcycle-tours/rajasthan-royal-motorcycle-tour/index.html'), 'utf8');
+if (!sampleMotoTourHtml.includes('/book?adventure=rajasthan-royal-motorcycle-tour') || sampleMotoTourHtml.includes('/contact?adventure=')) {
+  console.error('FAIL: Motorcycle tour page Book Now links must point to /book?adventure=...');
+  process.exit(1);
+}
+console.log('PASS: Tour and timeline booking CTAs route to /book.');
+
 console.log('\nAll Agentic Verification Checks Passed Successfully!');
 

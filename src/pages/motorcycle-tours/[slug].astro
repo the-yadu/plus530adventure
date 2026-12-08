@@ -130,8 +130,11 @@ const motorcycleTourFaqs = [
             </div>
           </div>
           <div class="flex items-center space-x-3">
-            <a href={`/contact?adventure=${adventure.slug}${upcomingBatchDates.length > 0 ? `&batch=${encodeURIComponent(upcomingBatchDates[0])}` : ''}`}>
-              <Button>Book Now</Button>
+            <a
+              href={`/book?adventure=${adventure.slug}${upcomingBatchDates.length > 0 ? `&batch=${encodeURIComponent(upcomingBatchDates[0])}` : ''}`}
+              class="inline-flex items-center justify-center font-semibold rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 bg-orange-600 hover:bg-orange-700 text-white focus:ring-orange-500 px-6 py-3 text-base"
+            >
+              Book Now
             </a>
             <a
               href={WHATSAPP_COMMUNITY_URL}
@@ -272,10 +275,11 @@ const motorcycleTourFaqs = [
             Get in touch with us to book your spot or customize this adventure to your preferences
           </p>
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href={`/contact?adventure=${adventure.slug}${upcomingBatchDates.length > 0 ? `&batch=${encodeURIComponent(upcomingBatchDates[0])}` : ''}`}>
-              <Button size="lg" variant="secondary" className="bg-white text-orange-600 hover:bg-gray-100">
-                Book This Adventure
-              </Button>
+            <a
+              href={`/book?adventure=${adventure.slug}${upcomingBatchDates.length > 0 ? `&batch=${encodeURIComponent(upcomingBatchDates[0])}` : ''}`}
+              class="inline-flex items-center justify-center font-semibold rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 bg-white text-orange-600 hover:bg-gray-100 focus:ring-white px-8 py-4 text-lg"
+            >
+              Book This Adventure
             </a>
             <a href="/adventures">
               <Button size="lg" variant="outline" className="bg-white/10 backdrop-blur-sm border-white text-white hover:bg-white hover:text-orange-600">
